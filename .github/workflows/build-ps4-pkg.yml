@@ -20,10 +20,9 @@ jobs:
       - name: Install and check linker dependency
         run: |
           sudo apt-get update
-          sudo apt-get install -y lld
+          sudo apt-get install -y lld file
           make --version
           python3 --version
-          curl --version
           ld.lld --version
       - name: Download OpenOrbis toolchain
         run: |
@@ -38,7 +37,7 @@ jobs:
           test -x "$TOOLBIN/create-fself"
           test -x "$TOOLBIN/create-gp4"
           test -x "$TOOLBIN/PkgTool.Core"
-      - name: Copy optional OpenOrbis runtime modules
+      - name: Copy OpenOrbis runtime modules when supplied
         run: |
           mkdir -p ps4/sce_module
           for module in libc.prx libSceFios2.prx; do
@@ -46,53 +45,82 @@ jobs:
               cp "$OO_PS4_TOOLCHAIN/bin/data/modules/$module" ps4/sce_module/
             fi
           done
-      - name: Generate app icon
+      - name: Generate NX app icon
         run: |
           mkdir -p ps4/sce_sys
           python3 - <<'PY'
           import struct, zlib
-          w=h=512
-          rows=[]
-          letter=["10001","11001","10101","10011","10001","10001","10001"]
-          def inside_round(x,y,x0,y0,x1,y1,r):
+          w = h = 512
+          rows = []
+          # Bold geometric NX monogram, bright green on a deep green-black tile.
+          glyphs = {
+              "N": ["10001","11001","10101","10011","10001","10001","10001"],
+              "X": ["10001","10001","01010","00100","01010","10001","10001"],
+          }
+          def rounded(x,y,x0,y0,x1,y1,r):
               if x0+r <= x <= x1-r or y0+r <= y <= y1-r: return True
-              cx=x0+r if x<x0+r else x1-r
-              cy=y0+r if y<y0+r else y1-r
-              return (x-cx)**2+(y-cy)**2 <= r*r
+              cx = x0+r if x < x0+r else x1-r
+              cy = y0+r if y < y0+r else y1-r
+              return (x-cx)**2 + (y-cy)**2 <= r*r
           for y in range(h):
-              row=bytearray([0])
+              row = bytearray([0])
               for x in range(w):
-                  col=(6,18,10)
-                  if (x-256)**2+(y-256)**2 in range(198**2-12*198,198**2+12*198):
-                      col=(57,242,123)
-                  if inside_round(x,y,112,112,400,400,44):
-                      col=(12,42,23)
-                  if (x-256)**2+(y-256)**2 in range(198**2-12*198,198**2+12*198):
-                      col=(57,242,123)
-                  gx=(x-146)//44; gy=(y-102)//44
-                  if 0<=gx<5 and 0<=gy<7 and letter[gy][gx]=="1":
-                      col=(57,242,123)
+                  col = (5, 13, 8)
+                  if rounded(x,y,34,34,478,478,92):
+                      col = (10, 34, 19)
+                  # Bright neon-green border.
+                  if rounded(x,y,34,34,478,478,92) and not rounded(x,y,47,47,465,465,80):
+                      col = (57, 242, 123)
+                  # Subtle inner glow panel.
+                  if 68 <= x < 444 and 68 <= y < 444:
+                      col = (8, 27, 15)
+                  # Two large custom bitmap letters, centered as NX.
+                  for letter, ox in (("N",105),("X",275)):
+                      gx = (x-ox)//42
+                      gy = (y-110)//42
+                      if 0 <= gx < 5 and 0 <= gy < 7 and glyphs[letter][gy][gx] == "1":
+                          col = (57, 242, 123)
+                  # Green underline accent.
+                  if 132 <= x <= 380 and 414 <= y <= 425:
+                      col = (57, 242, 123)
                   row.extend(col)
               rows.append(bytes(row))
-          raw=b"".join(rows)
           def chunk(kind,data):
               return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
-          png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">2I5B",w,h,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(raw,9))+chunk(b"IEND",b"")
-          open("ps4/sce_sys/icon0.png","wb").write(png)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR",struct.pack(">2I5B",w,h,8,2,0,0,0)) + chunk(b"IDAT",zlib.compress(b"".join(rows),9)) + chunk(b"IEND",b"")
+          with open("ps4/sce_sys/icon0.png","wb") as f: f.write(png)
           PY
+          file ps4/sce_sys/icon0.png
+      - name: Clean previous build outputs
+        run: make -C ps4 clean
       - name: Compile and package
         run: |
           export PATH="$OO_PS4_TOOLCHAIN/bin/linux:$PATH"
           make -C ps4
-      - name: Verify package output
+      - name: Validate EBOOT, metadata, icon and package
         run: |
-          PKG="$(find ps4 -maxdepth 1 -name '*.pkg' -print -quit)"
-          test -n "$PKG"
-          test -s "$PKG"
-          sha256sum "$PKG"
+          set -euo pipefail
+          test -s ps4/eboot.bin
+          test -s ps4/sce_sys/param.sfo
+          test -s ps4/sce_sys/icon0.png
+          test -s "ps4/IV0000-NXSS00001_00-NEXUSSTORE000001.pkg"
+          python3 - <<'PY'
+          import struct
+          p = "ps4/eboot.bin"
+          with open(p,"rb") as f:
+              magic = f.read(4)
+          if magic != b"SCE\\x00":
+              raise SystemExit(f"Invalid SELF header in eboot.bin: {magic!r}")
+          with open("ps4/sce_sys/icon0.png","rb") as f:
+              if f.read(8) != b"\\x89PNG\\r\\n\\x1a\\n":
+                  raise SystemExit("Invalid PNG icon")
+          print("EBOOT SELF header and NX PNG icon validated")
+          PY
+          file ps4/eboot.bin
+          sha256sum "ps4/IV0000-NXSS00001_00-NEXUSSTORE000001.pkg"
       - uses: actions/upload-artifact@v4
         with:
           name: nexus-store-ps4-pkg
-          path: ps4/*.pkg
+          path: ps4/IV0000-NXSS00001_00-NEXUSSTORE000001.pkg
           if-no-files-found: error
           retention-days: 14
