@@ -8,6 +8,7 @@ CC          := clang
 CXX         := clang++
 LD          := ld.lld
 PKGTOOL     := $(TOOLCHAIN)/bin/linux/PkgTool.Core
+LIBMODULES  := $(wildcard sce_module/*)
 CREATE_GP4  := $(TOOLCHAIN)/bin/linux/create-gp4
 CREATE_FSELF:= $(TOOLCHAIN)/bin/linux/create-fself
 LIBS        := -lc -lkernel -lc++ -lSceUserService -lSceVideoOut -lSceAudioOut -lScePad -lSceSysmodule -lSDL2
