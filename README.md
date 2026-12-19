@@ -2,19 +2,21 @@
 
 Loja de catálogo para PS4 desbloqueado, com identidade visual verde e preta.
 
-## Fase 1 — Interface
-- Catálogo demonstrativo com busca e filtros.
-- Navegação por teclado/controle mapeado.
-- Layout responsivo para TV e telas menores.
-- Conteúdo de demonstração; links oficiais e catálogo real serão integrados depois.
+## Versão de interface
+- Catálogo demonstrativo com busca, filtros, fichas e favoritos.
+- Prévia web disponível em \`index.html\`.
+- Build de prévia gera um ZIP; ele não é instalável no PS4.
 
-## Executar
-Abra `index.html` em um navegador.
+## Versão nativa PS4
+A pasta \`ps4/\` contém uma primeira implementação nativa em C++/SDL2:
+- Interface 1920x1080 com identidade Nexus.
+- Navegação por teclado e eventos de controle/joystick.
+- Tela de detalhes e alternância de favoritos.
+- Conteúdo demonstrativo, sem downloads comerciais.
 
-## Importante sobre o PKG
-Esta primeira compilação gera um ZIP de prévia da interface, não um PKG de PS4. Um PKG instalável exige portar a interface para um ambiente homebrew PS4 compatível e validar no console. Não serão incluídos jogos comerciais sem autorização.
+O workflow **Build Nexus-Store PS4 PKG** baixa o OpenOrbis Toolchain 0.5.4, compila o código e tenta gerar um pacote \`.pkg\` com metadados e ícone. O build só será considerado concluído se o arquivo PKG existir e não estiver vazio.
 
-## Próximas etapas
-1. Integrar catálogo de jogos homebrew e gratuitos autorizados.
-2. Adicionar fichas, favoritos e links oficiais.
-3. Preparar port nativo PS4 e pipeline de compilação quando a toolchain estiver definida.
+## Limitações importantes
+- Um build bem-sucedido confirma que o pacote foi gerado, mas não prova que ele inicia no console. É necessário testar no PS4 e conferir compatibilidade com o firmware/ambiente homebrew.
+- Esta é uma primeira shell nativa; catálogo online, rede, fontes oficiais, instalação/gerenciamento de apps e persistência de favoritos ainda não foram implementados.
+- O catálogo futuro deve conter apenas homebrew, software open-source e conteúdos que possam ser distribuídos legalmente.
