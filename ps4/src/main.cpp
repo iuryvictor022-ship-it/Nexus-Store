@@ -128,8 +128,8 @@ static void input(SDL_Event& e){
  if(e.type==SDL_JOYBUTTONDOWN){
   if(e.jbutton.button==0) activate();
   if(e.jbutton.button==1) back();
-  if(e.jbutton.button==13) move(1);
-  if(e.jbutton.button==14) move(-1);
+  if(e.jbutton.button==14) move(1);
+  if(e.jbutton.button==13) move(-1);
  }
 }
 int main(int argc,char** argv){
