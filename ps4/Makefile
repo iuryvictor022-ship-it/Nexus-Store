@@ -1,5 +1,5 @@
 TITLE       := Nexus-Store
-VERSION     := 1.00
+VERSION     := 1.01
 TITLE_ID    := NXSS00001
 CONTENT_ID  := IV0000-NXSS00001_00-NEXUSSTORE000001
 TOOLCHAIN   := $(OO_PS4_TOOLCHAIN)
@@ -16,8 +16,8 @@ CFLAGS      := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -isysro
 CXXFLAGS    := $(CFLAGS) -isystem $(TOOLCHAIN)/include/c++/v1
 LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib $(LIBS) $(TOOLCHAIN)/lib/crt1.o
 
-.PHONY: all clean
-all: $(CONTENT_ID).pkg
+.PHONY: all clean verify
+all: verify $(CONTENT_ID).pkg
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR) sce_sys
@@ -25,9 +25,12 @@ $(BUILD_DIR):
 $(BUILD_DIR)/main.o: src/main.cpp | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) -o $@ $<
 
+# OpenOrbis create-fself writes the final SELF directly to the --eboot path.
 eboot.bin: $(BUILD_DIR)/main.o
 	$(LD) $(BUILD_DIR)/main.o -o $(BUILD_DIR)/nexus.elf $(LDFLAGS)
-	$(CREATE_FSELF) -in=$(BUILD_DIR)/nexus.elf -out=$(BUILD_DIR)/nexus.oelf --eboot "eboot.bin" --paid 0x3800000000000011
+	test -s $(BUILD_DIR)/nexus.elf
+	$(CREATE_FSELF) -in=$(BUILD_DIR)/nexus.elf -out=$(BUILD_DIR)/nexus.oelf --eboot "$@" --paid 0x3800000000000011
+	test -s "$@"
 
 sce_sys/param.sfo: Makefile
 	$(PKGTOOL) sfo_new $@
@@ -43,10 +46,15 @@ sce_sys/param.sfo: Makefile
 	$(PKGTOOL) sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
 pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png $(LIBMODULES)
-	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png $(LIBMODULES)"
+	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
 $(CONTENT_ID).pkg: pkg.gp4
 	$(PKGTOOL) pkg_build $< .
+
+verify: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
+	test -s eboot.bin
+	test -s sce_sys/param.sfo
+	test -s sce_sys/icon0.png
 
 clean:
 	rm -rf $(BUILD_DIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo
