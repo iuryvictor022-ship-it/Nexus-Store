@@ -114,7 +114,7 @@ jobs:
           with open("ps4/sce_sys/icon0.png","rb") as f:
               if f.read(8) != b"\\x89PNG\\r\\n\\x1a\\n":
                   raise SystemExit("Invalid PNG icon")
-          print("EBOOT SELF header and NX PNG icon validated")
+          print("OpenOrbis SELF header and NX PNG icon validated")
           PY
           file ps4/eboot.bin
           sha256sum "ps4/IV0000-NXSS00001_00-NEXUSSTORE000001.pkg"
