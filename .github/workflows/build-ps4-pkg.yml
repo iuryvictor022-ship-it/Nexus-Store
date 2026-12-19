@@ -32,6 +32,14 @@ jobs:
           test -x "$TOOLBIN/create-fself"
           test -x "$TOOLBIN/create-gp4"
           test -x "$TOOLBIN/PkgTool.Core"
+      - name: Copy optional OpenOrbis runtime modules
+        run: |
+          mkdir -p ps4/sce_module
+          for module in libc.prx libSceFios2.prx; do
+            if [ -f "$OO_PS4_TOOLCHAIN/bin/data/modules/$module" ]; then
+              cp "$OO_PS4_TOOLCHAIN/bin/data/modules/$module" ps4/sce_module/
+            fi
+          done
       - name: Generate app icon
         run: |
           mkdir -p ps4/sce_sys
