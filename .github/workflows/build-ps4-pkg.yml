@@ -59,7 +59,7 @@ jobs:
           PY
       - name: Compile and package
         run: |
-          export PATH="$(dirname "$OO_PS4_TOOLCHAIN")/bin/linux:$PATH"
+          export PATH="$OO_PS4_TOOLCHAIN/bin/linux:$PATH"
           make -C ps4
       - name: Verify package output
         run: |
