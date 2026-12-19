@@ -1,0 +1,21 @@
+name: Build Nexus-Store preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate files
+        run: test -s index.html && test -s styles.css && test -s app.js
+      - name: Zip preview
+        run: mkdir -p dist && zip -r dist/nexus-store-preview.zip index.html styles.css app.js README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-store-preview
+          path: dist/nexus-store-preview.zip
+          retention-days: 14
