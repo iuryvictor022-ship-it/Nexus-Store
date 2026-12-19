@@ -109,10 +109,10 @@ jobs:
           p = "ps4/eboot.bin"
           with open(p,"rb") as f:
               magic = f.read(4)
-          if magic != b"SCE\\x00":
+          if magic != b"\x4F\x15\x3D\x1D":
               raise SystemExit(f"Invalid SELF header in eboot.bin: {magic!r}")
           with open("ps4/sce_sys/icon0.png","rb") as f:
-              if f.read(8) != b"\\x89PNG\\r\\n\\x1a\\n":
+              if f.read(8) != b"\x89PNG\r\n\x1a\n":
                   raise SystemExit("Invalid PNG icon")
           print("OpenOrbis SELF header and NX PNG icon validated")
           PY
