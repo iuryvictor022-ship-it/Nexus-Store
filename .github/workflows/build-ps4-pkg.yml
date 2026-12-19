@@ -84,7 +84,8 @@ jobs:
           box=d.textbbox((0,0),sub,font=small)
           d.text(((S-(box[2]-box[0]))/2,448),sub,font=small,fill=(111,191,142,255))
           img.convert("RGB").save("ps4/sce_sys/icon0.png",format="PNG",optimize=True)
-          print("Generated Nexus-Store signature icon: 512x512 RGB PNG")Y
+          print("Generated Nexus-Store signature icon: 512x512 RGB PNG")
+          PY
           file ps4/sce_sys/icon0.png
       - name: Clean previous build outputs
         run: make -C ps4 clean
