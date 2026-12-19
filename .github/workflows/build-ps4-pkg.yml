@@ -1,0 +1,67 @@
+name: Build Nexus-Store PS4 PKG
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ps4/**"
+      - ".github/workflows/build-ps4-pkg.yml"
+      - "README.md"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-ps4:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make python3-pip curl
+          python3 -m pip install --user pillow
+      - name: Download OpenOrbis toolchain
+        run: |
+          mkdir -p "$RUNNER_TEMP/openorbis"
+          curl -fL --retry 3 "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz" -o "$RUNNER_TEMP/openorbis.tar.gz"
+          tar -xzf "$RUNNER_TEMP/openorbis.tar.gz" -C "$RUNNER_TEMP/openorbis"
+          LINKER_SCRIPT="$(find "$RUNNER_TEMP/openorbis" -name link.x -print -quit)"
+          test -n "$LINKER_SCRIPT"
+          echo "OO_PS4_TOOLCHAIN=$(dirname "$LINKER_SCRIPT")" >> "$GITHUB_ENV"
+          TOOLBIN="$(dirname "$LINKER_SCRIPT")/bin/linux"
+          echo "$TOOLBIN" >> "$GITHUB_PATH"
+          test -x "$TOOLBIN/create-fself"
+          test -x "$TOOLBIN/create-gp4"
+          test -x "$TOOLBIN/PkgTool.Core"
+      - name: Generate app icon
+        run: |
+          mkdir -p ps4/sce_sys
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          im=Image.new("RGB",(512,512),(6,18,10))
+          d=ImageDraw.Draw(im)
+          d.ellipse((52,52,460,460),outline=(57,242,123),width=8)
+          d.rounded_rectangle((112,112,400,400),radius=46,fill=(12,42,23),outline=(57,242,123),width=5)
+          try:
+              f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",250)
+          except:
+              f=ImageFont.load_default()
+          box=d.textbbox((0,0),"N",font=f)
+          d.text(((512-(box[2]-box[0]))/2,(512-(box[3]-box[1]))/2-25),"N",font=f,fill=(57,242,123),stroke_width=2)
+          im.save("ps4/sce_sys/icon0.png")
+          PY
+      - name: Compile and package
+        run: |
+          export PATH="$(dirname "$OO_PS4_TOOLCHAIN")/bin/linux:$PATH"
+          make -C ps4
+      - name: Verify package output
+        run: |
+          PKG="$(find ps4 -maxdepth 1 -name '*.pkg' -print -quit)"
+          test -n "$PKG"
+          test -s "$PKG"
+          sha256sum "$PKG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-store-ps4-pkg
+          path: ps4/*.pkg
+          if-no-files-found: error
+          retention-days: 14
