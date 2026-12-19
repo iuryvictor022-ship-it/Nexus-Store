@@ -17,11 +17,14 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Check runner tools
+      - name: Install and check linker dependency
         run: |
+          sudo apt-get update
+          sudo apt-get install -y lld
           make --version
           python3 --version
           curl --version
+          ld.lld --version
       - name: Download OpenOrbis toolchain
         run: |
           mkdir -p "$RUNNER_TEMP/openorbis"
