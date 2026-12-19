@@ -5,20 +5,6 @@
 #include <cstdio>
 #include <cstring>
 
-#include <sys/stat.h>
-static bool pinScreen=false,adminMode=false,setupPin=false;
-static char pinEntry[5]={0,0,0,0,0}; static int pinLen=0,pinDigit=0;
-static uint32_t savedPinHash=0; static SDL_GameController* controller=0;
-static const char* pinPath="/data/Nexus-Store/admin.dat";
-static uint32_t pinHash(const char*p){uint32_t h=2166136261u^0x4E585553u;for(;*p;p++){h^=(uint8_t)*p;h*=16777619u;}return h;}
-static void loadPin(){FILE*f=fopen(pinPath,"rb");if(f){fread(&savedPinHash,sizeof(savedPinHash),1,f);fclose(f);setupPin=savedPinHash==0;}else setupPin=true;}
-static bool savePin(){mkdir("/data/Nexus-Store",0777);FILE*f=fopen(pinPath,"wb");if(!f)return false;uint32_t h=pinHash(pinEntry);bool ok=fwrite(&h,sizeof(h),1,f)==1;fclose(f);if(ok)savedPinHash=h;return ok;}
-static void beginPin(bool setup){pinScreen=true;setupPin=setup;pinLen=0;pinEntry[0]=0;pinDigit=0;}
-static void pinAdd(){if(pinLen<4){pinEntry[pinLen++]=(char)('0'+pinDigit);pinEntry[pinLen]=0;}}
-static void pinBackspace(){if(pinLen>0)pinEntry[--pinLen]=0;}
-static void pinConfirm(){if(pinLen!=4)return;if(setupPin){if(savePin()){pinScreen=false;adminMode=true;}else{pinLen=0;pinEntry[0]=0;}}else if(pinHash(pinEntry)==savedPinHash){pinScreen=false;adminMode=true;}else{pinLen=0;pinEntry[0]=0;}}
-
-
 static const int W=1920,H=1080;
 static SDL_Window* win=0; static SDL_Renderer* ren=0; static SDL_Joystick* joy=0;
 static int selected=0,tab=0; static bool details=false,running=true;
@@ -88,8 +74,6 @@ static void draw(){
  text("CATALOG ITEMS ARE PLACEHOLDERS UNTIL OFFICIAL SOURCES ARE VERIFIED",370,1010,1,96,119,106);
  if(details){rect(0,0,W,H,3,7,5);rect(420,205,1080,670,13,25,19);outline(420,205,1080,670,69,245,143);cover(selected,465,250,390,500);text(tags[selected],900,270,2,76,245,145);text(names[selected],900,325,4,246,250,247);text(desc[selected],900,390,1,174,192,181);text("SOURCE: PENDING OFFICIAL VERIFICATION",900,455,1,132,156,142);text(favorite[selected]?"SAVED TO FAVORITES":"NOT IN FAVORITES",900,530,2,76,245,145);text("X: TOGGLE FAVORITE",900,700,2,245,250,247);text("O: CLOSE",900,755,2,163,181,169);}
 
- if(pinScreen||adminMode){rect(0,0,W,H,3,7,5);rect(470,245,980,590,13,25,19);outline(470,245,980,590,69,245,143);text("NEXUS SECURITY",540,300,3,76,245,145);if(pinScreen){text(setupPin?"CREATE ADMIN PIN":"ENTER ADMIN PIN",540,375,3,245,250,247);text("4 DIGITS",540,430,2,155,180,164);for(int i=0;i<4;i++){rect(550+i*115,500,72,72,i<pinLen?55:24,i<pinLen?190:42,i<pinLen?110:33);text(i<pinLen?"*":"-",573+i*115,522,3,245,255,247);}char d[2]={(char)('0'+pinDigit),0};text("SELECT DIGIT",550,625,1,150,176,160);text(d,750,610,3,76,245,145);text("DPAD: CHANGE DIGIT   X: ADD",550,690,1,190,208,197);text("O: DELETE   START/ENTER: CONFIRM",550,730,1,190,208,197);text("ESC: CANCEL",550,785,1,125,151,137);}else{text("ADMIN MODE UNLOCKED",540,390,3,245,250,247);text("LOCAL ADMIN ACCESS",540,460,2,76,245,145);text("PIN IS STORED ON THIS CONSOLE",540,520,1,165,190,176);text("O / ESC: EXIT ADMIN MODE",540,700,2,190,208,197);}}
-
  SDL_RenderPresent(ren);
 }
 static void move(int d){selected=(selected+d+6)%6;}
@@ -98,11 +82,9 @@ static void back(){if(details)details=false;else if(tab)tab=0;else running=false
 static void input(SDL_Event&e){
  if(e.type==SDL_QUIT)running=false;
 
- if(e.type==SDL_KEYDOWN&&!e.key.repeat){SDL_Keycode k=e.key.keysym.sym;if(pinScreen){if(k>=SDLK_0&&k<=SDLK_9){pinDigit=(int)(k-SDLK_0);pinAdd();}else if(k==SDLK_BACKSPACE)pinBackspace();else if(k==SDLK_RETURN)pinConfirm();else if(k==SDLK_ESCAPE)pinScreen=false;else if(k==SDLK_UP)pinDigit=(pinDigit+1)%10;else if(k==SDLK_DOWN)pinDigit=(pinDigit+9)%10;return;}if(adminMode){if(k==SDLK_ESCAPE||k==SDLK_BACKSPACE)adminMode=false;return;}if(k==SDLK_F2){beginPin(false);return;}}
-
  if(e.type==SDL_KEYDOWN&&!e.key.repeat)switch(e.key.keysym.sym){case SDLK_RIGHT:case SDLK_d:move(1);break;case SDLK_LEFT:case SDLK_a:move(-1);break;case SDLK_UP:tab=(tab+2)%3;break;case SDLK_DOWN:tab=(tab+1)%3;break;case SDLK_RETURN:case SDLK_SPACE:activate();break;case SDLK_ESCAPE:case SDLK_BACKSPACE:back();break;}
  if(e.type==SDL_JOYHATMOTION){if(e.jhat.value&SDL_HAT_RIGHT)move(1);if(e.jhat.value&SDL_HAT_LEFT)move(-1);if(e.jhat.value&SDL_HAT_UP)tab=(tab+2)%3;if(e.jhat.value&SDL_HAT_DOWN)tab=(tab+1)%3;}
- if(e.type==SDL_JOYBUTTONDOWN){if(pinScreen){if(e.jbutton.button==0)pinAdd();if(e.jbutton.button==1)pinBackspace();if(e.jbutton.button==6)pinConfirm();if(e.jbutton.button==11)pinDigit=(pinDigit+1)%10;if(e.jbutton.button==12)pinDigit=(pinDigit+9)%10;return;}if(adminMode){if(e.jbutton.button==1)adminMode=false;return;}if(e.jbutton.button==0)activate();if(e.jbutton.button==1)back();if(e.jbutton.button==14)move(1);if(e.jbutton.button==13)move(-1);}
- if(e.type==SDL_CONTROLLERBUTTONDOWN){if(pinScreen){if(e.cbutton.button==SDL_CONTROLLER_BUTTON_A)pinAdd();if(e.cbutton.button==SDL_CONTROLLER_BUTTON_B)pinBackspace();if(e.cbutton.button==SDL_CONTROLLER_BUTTON_START)pinConfirm();if(e.cbutton.button==SDL_CONTROLLER_BUTTON_DPAD_UP)pinDigit=(pinDigit+1)%10;if(e.cbutton.button==SDL_CONTROLLER_BUTTON_DPAD_DOWN)pinDigit=(pinDigit+9)%10;return;}if(adminMode){if(e.cbutton.button==SDL_CONTROLLER_BUTTON_B)adminMode=false;return;}if(e.cbutton.button==SDL_CONTROLLER_BUTTON_LEFTSTICK||e.cbutton.button==SDL_CONTROLLER_BUTTON_RIGHTSTICK){beginPin(false);return;}if(e.cbutton.button==SDL_CONTROLLER_BUTTON_A)activate();if(e.cbutton.button==SDL_CONTROLLER_BUTTON_B)back();}
+ if(e.type==SDL_JOYBUTTONDOWN){if(e.jbutton.button==0)activate();if(e.jbutton.button==1)back();if(e.jbutton.button==14)move(1);if(e.jbutton.button==13)move(-1);}
+ if(e.type==SDL_CONTROLLERBUTTONDOWN){if(e.cbutton.button==SDL_CONTROLLER_BUTTON_A)activate();if(e.cbutton.button==SDL_CONTROLLER_BUTTON_B)back();}
 }
-int main(int argc,char**argv){(void)argc;(void)argv;if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_JOYSTICK|SDL_INIT_GAMECONTROLLER)!=0)return 1;loadPin();if(setupPin)beginPin(true);win=SDL_CreateWindow("Nexus-Store",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,W,H,0);if(!win){SDL_Quit();return 2;}SDL_Surface*s=SDL_GetWindowSurface(win);ren=SDL_CreateSoftwareRenderer(s);if(!ren){SDL_DestroyWindow(win);SDL_Quit();return 3;}if(SDL_NumJoysticks()>0){if(SDL_IsGameController(0))controller=SDL_GameControllerOpen(0);else joy=SDL_JoystickOpen(0);}while(running){SDL_Event e;while(SDL_PollEvent(&e))input(e);draw();SDL_UpdateWindowSurface(win);SDL_Delay(16);}if(controller)SDL_GameControllerClose(controller);if(joy)SDL_JoystickClose(joy);SDL_DestroyRenderer(ren);SDL_DestroyWindow(win);SDL_Quit();return 0;}
+int main(int argc,char**argv){(void)argc;(void)argv;if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_JOYSTICK|SDL_INIT_GAMECONTROLLER)!=0)return 1;win=SDL_CreateWindow("Nexus-Store",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,W,H,0);if(!win){SDL_Quit();return 2;}SDL_Surface*s=SDL_GetWindowSurface(win);ren=SDL_CreateSoftwareRenderer(s);if(!ren){SDL_DestroyWindow(win);SDL_Quit();return 3;}if(SDL_NumJoysticks()>0)joy=SDL_JoystickOpen(0);while(running){SDL_Event e;while(SDL_PollEvent(&e))input(e);draw();SDL_UpdateWindowSurface(win);SDL_Delay(16);}if(joy)SDL_JoystickClose(joy);SDL_DestroyRenderer(ren);SDL_DestroyWindow(win);SDL_Quit();return 0;}
