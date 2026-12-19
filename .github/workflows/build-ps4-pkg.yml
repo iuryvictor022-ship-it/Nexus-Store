@@ -14,11 +14,11 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install build dependencies
+      - name: Check runner tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y make python3-pip curl
-          python3 -m pip install --user pillow
+          make --version
+          python3 --version
+          curl --version
       - name: Download OpenOrbis toolchain
         run: |
           mkdir -p "$RUNNER_TEMP/openorbis"
@@ -44,18 +44,35 @@ jobs:
         run: |
           mkdir -p ps4/sce_sys
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont
-          im=Image.new("RGB",(512,512),(6,18,10))
-          d=ImageDraw.Draw(im)
-          d.ellipse((52,52,460,460),outline=(57,242,123),width=8)
-          d.rounded_rectangle((112,112,400,400),radius=46,fill=(12,42,23),outline=(57,242,123),width=5)
-          try:
-              f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",250)
-          except:
-              f=ImageFont.load_default()
-          box=d.textbbox((0,0),"N",font=f)
-          d.text(((512-(box[2]-box[0]))/2,(512-(box[3]-box[1]))/2-25),"N",font=f,fill=(57,242,123),stroke_width=2)
-          im.save("ps4/sce_sys/icon0.png")
+          import struct, zlib
+          w=h=512
+          rows=[]
+          letter=["10001","11001","10101","10011","10001","10001","10001"]
+          def inside_round(x,y,x0,y0,x1,y1,r):
+              if x0+r <= x <= x1-r or y0+r <= y <= y1-r: return True
+              cx=x0+r if x<x0+r else x1-r
+              cy=y0+r if y<y0+r else y1-r
+              return (x-cx)**2+(y-cy)**2 <= r*r
+          for y in range(h):
+              row=bytearray([0])
+              for x in range(w):
+                  col=(6,18,10)
+                  if (x-256)**2+(y-256)**2 in range(198**2-12*198,198**2+12*198):
+                      col=(57,242,123)
+                  if inside_round(x,y,112,112,400,400,44):
+                      col=(12,42,23)
+                  if (x-256)**2+(y-256)**2 in range(198**2-12*198,198**2+12*198):
+                      col=(57,242,123)
+                  gx=(x-146)//44; gy=(y-102)//44
+                  if 0<=gx<5 and 0<=gy<7 and letter[gy][gx]=="1":
+                      col=(57,242,123)
+                  row.extend(col)
+              rows.append(bytes(row))
+          raw=b"".join(rows)
+          def chunk(kind,data):
+              return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
+          png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">2I5B",w,h,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(raw,9))+chunk(b"IEND",b"")
+          open("ps4/sce_sys/icon0.png","wb").write(png)
           PY
       - name: Compile and package
         run: |
