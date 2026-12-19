@@ -9,6 +9,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: nexus-store-ps4-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build-ps4:
     runs-on: ubuntu-22.04
