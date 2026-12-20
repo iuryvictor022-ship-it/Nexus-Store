@@ -19,6 +19,7 @@ Os dados ficam em catalog.js. O catálogo começa vazio intencionalmente: não h
 - description: descrição curta;
 - platform: plataforma/compatibilidade;
 - officialUrl: página oficial HTTPS;
+- downloadUrl: link HTTPS direto para um pacote PKG cuja distribuição seja autorizada; sem esse campo, o botão de download não aparece;
 - cover: URL HTTPS opcional para capa autorizada;
 - monogram e color: alternativa visual quando não houver capa.
 
@@ -27,6 +28,7 @@ Os dados ficam em catalog.js. O catálogo começa vazio intencionalmente: não h
 - Busca e filtros de categoria.
 - Minha lista com favoritos salvos no navegador.
 - Fichas de detalhes com link oficial validado como HTTPS.
+- Botão “Baixar no console” quando houver um link HTTPS de pacote autorizado. O navegador do PS4 pode iniciar o download, mas a instalação automática não é garantida.
 - Atalhos de teclado: / para busca e Esc para fechar detalhes.
 - Compatibilidade com navegação por teclado/controle, sujeita aos recursos do navegador do PS4.
 
