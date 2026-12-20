@@ -5,6 +5,7 @@
 window.NEXUS_CATALOG = [
   {
     title: "SuperTux",
+    packageSize: "643 MB",
     category: "homebrew",
     description: "Plataforma 2D de código aberto estrelada por Tux, com fases de aventura e exploração.",
     platform: "PS4 • HOMEBREW",
@@ -14,6 +15,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Sonic Robo Blast 2",
+    packageSize: "193 MB",
     category: "homebrew",
     description: "Jogo de plataforma 3D feito por fãs, com visual retrô e fases originais.",
     platform: "PS4 • HOMEBREW",
@@ -23,6 +25,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "SuperTuxKart",
+    packageSize: "1,13 GB",
     category: "homebrew",
     description: "Corrida de kart em 3D com pistas, personagens e modos para jogar com amigos.",
     platform: "PS4 • HOMEBREW",
@@ -32,6 +35,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Frozen Bubble",
+    packageSize: "254 MB",
     category: "homebrew",
     description: "Quebra-cabeça arcade: combine bolhas da mesma cor e complete as fases.",
     platform: "PS4 • HOMEBREW",
@@ -39,17 +43,10 @@ window.NEXUS_CATALOG = [
     monogram: "FB",
     color: "#315a75"
   },
-  {
-    title: "Chromium B.S.U.",
-    category: "homebrew",
-    description: "Shooter arcade de nave com ação vertical e ritmo acelerado.",
-    platform: "PS4 • HOMEBREW",
-    officialUrl: "https://github.com/ChromiumBSU/ChromiumBSU",
-    monogram: "CB",
-    color: "#4d3c70"
-  },
+
   {
     title: "Blobby Volley 2",
+    packageSize: "34 MB",
     category: "homebrew",
     description: "Vôlei arcade divertido com personagens gelatinosos e partidas locais.",
     platform: "PS4 • HOMEBREW",
@@ -59,6 +56,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Armagetron Advanced",
+    packageSize: "30 MB",
     category: "homebrew",
     description: "Corridas futuristas em arenas 3D inspiradas no clássico jogo de motos de luz.",
     platform: "PS4 • HOMEBREW",
@@ -66,17 +64,10 @@ window.NEXUS_CATALOG = [
     monogram: "AA",
     color: "#315b59"
   },
-  {
-    title: "Teeworlds",
-    category: "homebrew",
-    description: "Ação multiplayer 2D com personagens cartunescos, mapas e partidas rápidas.",
-    platform: "PS4 • HOMEBREW",
-    officialUrl: "https://github.com/teeworlds/teeworlds",
-    monogram: "TW",
-    color: "#6b5631"
-  },
+
   {
     title: "Neverball",
+    packageSize: "238 MB",
     category: "homebrew",
     description: "Desafio de habilidade em que você inclina o cenário para guiar uma bola até a chegada.",
     platform: "PS4 • HOMEBREW",
@@ -86,6 +77,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Neverputt",
+    packageSize: "237 MB",
     category: "homebrew",
     description: "Minigolfe 3D com percursos cheios de obstáculos, baseado no projeto Neverball.",
     platform: "PS4 • HOMEBREW",
@@ -123,6 +115,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Aesop's Fables",
+    packageSize: "69 MB",
     category: "homebrew",
     description: "Livro-jogo com fábulas clássicas, ilustrações e minijogos educativos.",
     platform: "PS4 • HOMEBREW",
@@ -132,6 +125,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Word Mosaic",
+    packageSize: "54 MB",
     category: "homebrew",
     description: "Jogo de palavras e letras para montar palavras em um tabuleiro, com opção para vários jogadores.",
     platform: "PS4 • HOMEBREW",
@@ -141,6 +135,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Shake & Spell",
+    packageSize: "53 MB",
     category: "homebrew",
     description: "Desafio de caça-palavras com letras embaralhadas, diferentes tamanhos de tabuleiro e modo sem cronômetro.",
     platform: "PS4 • HOMEBREW",
@@ -168,6 +163,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Pin Pals",
+    packageSize: "38 MB",
     category: "homebrew",
     description: "Boliche de dez pinos com opções de dificuldade e partidas casuais.",
     platform: "PS4 • HOMEBREW",
@@ -177,6 +173,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Fairway Frolic",
+    packageSize: "55 MB",
     category: "homebrew",
     description: "Golfe lateral com campos variados, obstáculos e placar ao final das partidas.",
     platform: "PS4 • HOMEBREW",
@@ -186,6 +183,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Fuzzy Ball Tennis",
+    packageSize: "32 MB",
     category: "homebrew",
     description: "Tênis casual para partidas individuais, com controles simples e níveis de dificuldade.",
     platform: "PS4 • HOMEBREW",
@@ -195,6 +193,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Dandelion Diamond",
+    packageSize: "34 MB",
     category: "homebrew",
     description: "Beisebol de quintal com equipes, rebatidas e partidas contra o computador.",
     platform: "PS4 • HOMEBREW",
@@ -204,6 +203,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Jigsaw Gallery",
+    packageSize: "83 MB",
     category: "homebrew",
     description: "Quebra-cabeças com imagens de domínio público e vários níveis de quantidade de peças.",
     platform: "PS4 • HOMEBREW",
@@ -213,6 +213,7 @@ window.NEXUS_CATALOG = [
   },
   {
     title: "Monkey Climb",
+    packageSize: "42 MB",
     category: "homebrew",
     description: "Jogo de plataforma leve: suba uma torre, use escadas e desvie dos objetos que aparecem pelo caminho.",
     platform: "PS4 • HOMEBREW",
